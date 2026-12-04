@@ -1,0 +1,113 @@
+-- =========================================================
+--  SOLARA EXECUTOR SCRIPT HUB
+--  (paste this entire block into Solara)
+-- =========================================================
+local userservice = game:GetService("Userservice")
+local runservice = game:GetService("RunService")
+local tweenService = game:GetService("TweenService")
+
+-- Theme
+local Theme = {primary=Color3.fromRGB(72,144,255), secondary=Color3.fromRGB(40,40,40), accent=Color3.fromRGB(255,201,0), bg=Color3.fromRGB(15,15,15), font=Enum.Font.Gotham}
+
+-- UI builders
+local function createScreenGui()
+    local gui=Instance.new("ScreenGui")
+    gui.ZIndex=1000; gui.ResetOnSpawn=false
+    gui.Parent=game.Platform:FindFirstChild("UserInterface") or game.Platform:FindFirstChild("UserInterface"):WaitForChild()
+    return gui
+end
+
+local function createMainMenu(gui)
+    local frame=Instance.new("Frame")
+    frame.Size=UDim2.fromScale(0,0); frame.Position=UDim2.fromScale(0,0)
+    frame.BackgroundColor3=Theme.bg; frame.BorderSizePixel=0
+    frame.Parent=gui
+
+    -- Header
+    local header=Instance.new("TextLabel")
+    header.Size=UDim2.fromOffset(320,60)
+    header.Position=UDim2.fromOffset(0,0)
+    header.BackgroundTransparency=0.5
+    header.FontFace=Theme.font; header.FontSize=24
+    header.Text="🚀 Script Hub"
+    header.TextColor3=Theme.primary
+    header.Parent=frame
+
+    -- Tabs
+    local tabs={"GamePasses","Combat","Fun"}
+    local tabWidth=100; local tabSpacing=8
+    for i,name in ipairs(tabs) do
+        local btn=Instance.new("ToggleButton")
+        btn.Size=UDim2.fromSize(tabWidth,30)
+        btn.Position=UDim2.fromOffset(i*(tabWidth+tabSpacing),80)
+        btn.ActiveColor3=Theme.primary; btn.InactiveColor3=Color3.new(0.2,0.2,0.2)
+        btn.Text=name; btn.Parent=frame
+        btn.Active:Connect(function()
+            for j,t in ipairs(tabs) do
+                if t==name then btn.Active=true else btn.Active=false end
+            end
+            if name=="GamePasses" then setupGP()
+            elseif name=="Combat" then setupCombat()
+            elseif name=="Fun" then setupFun()
+            end
+        end)
+    end
+end
+
+-- GamePass logic
+local function setupGP()
+    local player=userservice.LocalUser
+    local pack=Instance.new("IntValue")
+    pack.Value=0; pack.Parent=player; pack.Name="MyGamePass"
+    local shop=game:GetService("Shop")
+    local function buy()
+        local price=shop:GetPrice("MyGamePass")
+        player:Buy("MyGamePass",price)
+    end
+    local buyBtn=Instance.new("ToggleButton")
+    buyBtn.Size=UDim2.fromSize(100,30)
+    buyBtn.Position=UDim2.fromOffset(200,120)
+    buyBtn.ActiveColor3=Theme.accent; buyBtn.InactiveColor3=Color3.new(0.2,0.2,0.2)
+    buyBtn.Text="Buy"; buyBtn.Parent=frame
+    buyBtn.Active:Connect(function()
+        tweenService:Create(buyBtn,TweenInfo.new(0.3,Enum.EasingMode.Out),{Active=true}):Play()
+    end)
+    pack.Changed:Connect(function()
+        buyBtn.Active=pack.Value>0
+    end)
+end
+
+-- Combat logic
+local function setupCombat()
+    local aim=Instance.new("BooleanValue")
+    aim.Name="AimBotEnabled"; aim.Value=false; aim.Parent=player
+    local bladeball=Instance.new("BooleanValue")
+    bladeball.Name="BladeballEnabled"; bladeball.Value=false; bladeball.Parent=player
+    local combatBtn=Instance.new("ToggleButton")
+    combatBtn.Size=UDim2.fromSize(100,30)
+    combatBtn.Position=UDim2.fromOffset(200,180)
+    combatBtn.ActiveColor3=Theme.primary; combatBtn.InactiveColor3=Color3.new(0.2,0.2,0.2)
+    combatBtn.Text="Combat"; combatBtn.Parent=frame
+    combatBtn.Active:Connect(function()
+        tweenService:Create(combatBtn,TweenInfo.new(0.3,Enum.EasingMode.Out),{Active=true}):Play()
+    end)
+    aim.Changed:Connect(function()
+        combatBtn.Active=aim.Value
+    end)
+end
+
+-- Fun logic
+local function setupFun()
+    local funBtn=Instance.new("ToggleButton")
+    funBtn.Size=UDim2.fromSize(100,30)
+    funBtn.Position=UDim2.fromOffset(200,240)
+    funBtn.ActiveColor3=Theme.accent; funBtn.InactiveColor3=Color3.new(0.2,0.2,0.2)
+    funBtn.Text="Fun"; funBtn.Parent=frame
+    funBtn.Active:Connect(function()
+        tweenService:Create(funBtn,TweenInfo.new(0.3,Enum.EasingMode.Out),{Active=true}):Play()
+    end)
+end
+
+-- Run
+createScreenGui()
+createMainMenu(createScreenGui())
